@@ -166,7 +166,12 @@ process.stdin.on('end', () => {
   const parts = [];
 
   // Always show Ctx, 5h and Wk; use '--' when Claude Code hasn't sent the value yet
-  const ctxPct = d.context_window?.used_percentage;
+  // Percent of the model's full window, not Claude Code's used_percentage
+  // (which is measured against its auto-compact limit). Same formula as Reign.
+  const cw = d.context_window || {};
+  const u = cw.current_usage || {};
+  const ctxTokens = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
+  const ctxPct = cw.context_window_size > 0 ? (ctxTokens / cw.context_window_size) * 100 : null;
   if (ctxPct == null) {
     parts.push(`${LABEL}Ctx: ${RESET}${DARK_GREY}--${RESET}`);
   } else {
