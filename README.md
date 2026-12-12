@@ -31,6 +31,7 @@ Pass flags after the script path in `statusLine.command`:
 
 | Flag | Default | Description |
 | --- | --- | --- |
+| `--colors` | `default` | `default`: fixed 256-colour shades. `terminal`: the 16 ANSI colours, so your terminal theme picks the shades. `none`: no colour or styling |
 | `--ctx-ok-color` | bright green | Ctx colour below the warn threshold |
 | `--ctx-warn-color` | `214` (orange) | Ctx colour from warn up to crit |
 | `--ctx-crit-color` | bright red | Ctx colour at or above crit |
@@ -40,7 +41,7 @@ Pass flags after the script path in `statusLine.command`:
 | `--usage-crit` | `120` | Projected 5h/Wk use (%) where red starts |
 | `--5h-reset` | `duration` | 5h reset as time remaining (`duration`, e.g. `in 2h 15m`) or clock time (`time`, e.g. `4pm`) |
 
-Colours accept a 256-colour index (`0`–`255`) or hex (`#rrggbb`, needs a truecolour terminal). Invalid values fall back to the default.
+Colours accept a 256-colour index (`0`–`255`) or hex (`#rrggbb`, needs a truecolour terminal). Invalid values fall back to the default. They still apply with `--colors=terminal`, but not with `--colors=none`.
 
 **Requires:** Node.js, Claude Code v2.1.80+, Claude Pro/Max subscription.
 

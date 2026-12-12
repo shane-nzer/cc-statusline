@@ -5,21 +5,6 @@ const { execSync, spawn } = require('child_process');
 const fs = require('fs');
 const https = require('https');
 
-const RESET        = '\x1b[0m';
-const DIM          = '\x1b[2m';
-const GREEN        = '\x1b[38;5;34m';
-const DARK_YELLOW  = '\x1b[38;5;136m';
-const GIT_GREEN    = '\x1b[38;5;28m';
-const GIT_RED      = '\x1b[38;5;203m';
-const CYAN         = '\x1b[36m';
-const LABEL        = '\x1b[38;5;245m';
-const TIME         = '\x1b[38;5;240m';
-const YELLOW       = '\x1b[33m';
-const DARK_GREY    = '\x1b[90m';
-const PURPLE       = '\x1b[38;5;171m';
-const UPDATE       = '\x1b[38;5;214m';
-const MARKER       = '\x1b[97m';
-
 // CLI flags: --name=value
 const args = Object.fromEntries(
   process.argv.slice(2)
@@ -36,14 +21,41 @@ function parseColor(value, fallback) {
   return fallback;
 }
 
+// Palettes. default: fixed 256-colour shades. terminal: the 16 ANSI colours,
+// so the terminal theme picks the shades. none: no escape codes at all.
+const PALETTES = {
+  default: {
+    RESET: '\x1b[0m', DIM: '\x1b[2m', GREEN: '\x1b[38;5;34m', DARK_YELLOW: '\x1b[38;5;136m',
+    GIT_GREEN: '\x1b[38;5;28m', GIT_RED: '\x1b[38;5;203m', LABEL: '\x1b[38;5;245m',
+    TIME: '\x1b[38;5;240m', DARK_GREY: '\x1b[90m', PURPLE: '\x1b[38;5;171m',
+    UPDATE: '\x1b[38;5;214m', MARKER: '\x1b[97m',
+    OK: '\x1b[92m', WARN: '\x1b[93m', CRIT: '\x1b[91m', CTX_WARN: '\x1b[38;5;214m',
+  },
+  terminal: {
+    RESET: '\x1b[0m', DIM: '\x1b[2m', GREEN: '\x1b[32m', DARK_YELLOW: '\x1b[33m',
+    GIT_GREEN: '\x1b[32m', GIT_RED: '\x1b[31m', LABEL: '', TIME: '\x1b[2m',
+    DARK_GREY: '\x1b[90m', PURPLE: '\x1b[35m', UPDATE: '\x1b[33m', MARKER: '\x1b[1m',
+    OK: '\x1b[32m', WARN: '\x1b[33m', CRIT: '\x1b[31m', CTX_WARN: '\x1b[33m',
+  },
+};
+PALETTES.none = Object.fromEntries(Object.keys(PALETTES.default).map(k => [k, '']));
+
+const COLORS = PALETTES[args.colors] ? args.colors : 'default';
+const {
+  RESET, DIM, GREEN, DARK_YELLOW, GIT_GREEN, GIT_RED, LABEL, TIME, DARK_GREY,
+  PURPLE, UPDATE, MARKER, OK, WARN, CRIT, CTX_WARN: CTX_WARN_DEFAULT,
+} = PALETTES[COLORS];
+
 function parseNumber(value, fallback) {
   const n = Number(value);
   return value != null && Number.isFinite(n) ? n : fallback;
 }
 
-const CTX_OK    = parseColor(args['ctx-ok-color'],   '\x1b[92m');
-const CTX_WARN  = parseColor(args['ctx-warn-color'], '\x1b[38;5;214m');
-const CTX_CRIT  = parseColor(args['ctx-crit-color'], '\x1b[91m');
+// Explicit colour flags win, except with --colors=none
+const ctxFlag = (name, fallback) => COLORS === 'none' ? fallback : parseColor(args[name], fallback);
+const CTX_OK   = ctxFlag('ctx-ok-color',   OK);
+const CTX_WARN = ctxFlag('ctx-warn-color', CTX_WARN_DEFAULT);
+const CTX_CRIT = ctxFlag('ctx-crit-color', CRIT);
 const CTX_WARN_AT = parseNumber(args['ctx-warn'], 26);
 const CTX_CRIT_AT = parseNumber(args['ctx-crit'], 30);
 const FIVE_HOUR_RESET = args['5h-reset'] === 'time' ? 'time' : 'duration';
@@ -69,9 +81,9 @@ function elapsedFraction(resetsAt, windowSecs) {
 // of the window, where the projection swings too much to mean anything.
 function usageColor(pct, elapsed) {
   const projected = elapsed >= 0.1 ? pct / elapsed : 0;
-  if (pct >= 95 || projected >= USAGE_CRIT_AT) return '\x1b[91m';
-  if (pct >= 80 || projected >= USAGE_WARN_AT) return '\x1b[93m';
-  return '\x1b[92m';
+  if (pct >= 95 || projected >= USAGE_CRIT_AT) return CRIT;
+  if (pct >= 80 || projected >= USAGE_WARN_AT) return WARN;
+  return OK;
 }
 
 // Bar with an optional pace marker on the cell where even-rate usage would end,
