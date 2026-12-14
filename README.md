@@ -48,7 +48,7 @@ Colours accept a 256-colour index (`0`–`255`) or hex (`#rrggbb`, needs a truec
 ## Output
 
 ```
-~/Dev/my-project | ⎇ main (+0,-0)
+~/Dev/my-project | ⎇ main +0 -0
 Ctx: 25% | 5h: ━━─│────── 20% (in 2h 15m) | Wk: ━╸──│───── 16% (Tue 12pm)
 v2.1.80 | Sonnet 4.6
 ```

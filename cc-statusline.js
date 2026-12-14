@@ -160,7 +160,7 @@ process.stdin.on('end', () => {
   const version = d.version || '';
   const model   = d.model?.display_name || '';
 
-  // Line 1: path | ⎇ branch | (+N,-N)
+  // Line 1: path | ⎇ branch +N -N
   const home = process.env.HOME || '';
   const displayCwd = home ? cwd.replace(home, '~') : cwd;
   let line1 = `${GREEN}${displayCwd}${RESET}`;
@@ -170,7 +170,7 @@ process.stdin.on('end', () => {
     const stat = execSync('git diff HEAD --shortstat', { encoding: 'utf8', cwd, stdio: ['pipe', 'pipe', 'ignore'] });
     const added   = (stat.match(/(\d+) insertion/)  || [, '0'])[1];
     const removed = (stat.match(/(\d+) deletion/)   || [, '0'])[1];
-    line1 += ` ${DIM}|${RESET} ${DARK_YELLOW}⎇ ${branch} (${GIT_GREEN}+${added}${DARK_YELLOW},${GIT_RED}-${removed}${DARK_YELLOW})${RESET}`;
+    line1 += ` ${DIM}|${RESET} ${DARK_YELLOW}⎇ ${branch} ${GIT_GREEN}+${added} ${GIT_RED}-${removed}${RESET}`;
   } catch {}
 
   // Line 2: Ctx % | 5h | Wk rate limits
