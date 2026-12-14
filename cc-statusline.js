@@ -30,12 +30,14 @@ const PALETTES = {
     TIME: '\x1b[38;5;240m', DARK_GREY: '\x1b[90m', PURPLE: '\x1b[38;5;171m',
     UPDATE: '\x1b[38;5;214m', MARKER: '\x1b[97m',
     OK: '\x1b[92m', WARN: '\x1b[93m', CRIT: '\x1b[91m', CTX_WARN: '\x1b[38;5;214m',
+    AHEAD: '\x1b[38;5;39m', BEHIND: '\x1b[38;5;205m',
   },
   terminal: {
     RESET: '\x1b[0m', DIM: '\x1b[2m', GREEN: '\x1b[32m', DARK_YELLOW: '\x1b[33m',
     GIT_GREEN: '\x1b[32m', GIT_RED: '\x1b[31m', LABEL: '', TIME: '\x1b[2m',
     DARK_GREY: '\x1b[90m', PURPLE: '\x1b[35m', UPDATE: '\x1b[33m', MARKER: '\x1b[1m',
     OK: '\x1b[32m', WARN: '\x1b[33m', CRIT: '\x1b[31m', CTX_WARN: '\x1b[33m',
+    AHEAD: '\x1b[36m', BEHIND: '\x1b[35m',
   },
 };
 PALETTES.none = Object.fromEntries(Object.keys(PALETTES.default).map(k => [k, '']));
@@ -43,7 +45,7 @@ PALETTES.none = Object.fromEntries(Object.keys(PALETTES.default).map(k => [k, ''
 const COLORS = PALETTES[args.colors] ? args.colors : 'default';
 const {
   RESET, DIM, GREEN, DARK_YELLOW, GIT_GREEN, GIT_RED, LABEL, TIME, DARK_GREY,
-  PURPLE, UPDATE, MARKER, OK, WARN, CRIT, CTX_WARN: CTX_WARN_DEFAULT,
+  PURPLE, UPDATE, MARKER, OK, WARN, CRIT, CTX_WARN: CTX_WARN_DEFAULT, AHEAD, BEHIND,
 } = PALETTES[COLORS];
 
 function parseNumber(value, fallback) {
@@ -175,7 +177,7 @@ process.stdin.on('end', () => {
     try {
       const counts = execSync('git rev-list --left-right --count @{upstream}...HEAD', { encoding: 'utf8', cwd, stdio: ['pipe', 'pipe', 'ignore'] });
       const [behind, ahead] = counts.trim().split(/\s+/).map(Number);
-      sync = [ahead && `↑${ahead}`, behind && `↓${behind}`].filter(Boolean).map(s => ` ${s}`).join('');
+      sync = [ahead && `${AHEAD}↑${ahead}`, behind && `${BEHIND}↓${behind}`].filter(Boolean).map(s => ` ${s}`).join('');
     } catch {}
     line1 += ` ${DIM}|${RESET} ${DARK_YELLOW}⎇ ${branch}${sync} ${GIT_GREEN}+${added} ${GIT_RED}-${removed}${RESET}`;
   } catch {}
